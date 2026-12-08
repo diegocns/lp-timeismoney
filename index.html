@@ -31,10 +31,16 @@ section{padding:72px 0;position:relative}
 
 
 /* Seções iluminadas (mesma luz do CTA final), alternando com seções pretas */
-section.lit{overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent)}
-section.lit::before,section.lit::after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px)}
-section.lit::before{width:620px;height:520px;background:#4B3DE0;opacity:.32;top:-120px;left:-140px;animation:float 12s ease-in-out infinite}
-section.lit::after{width:560px;height:520px;background:#8B3DFF;opacity:.28;bottom:-160px;right:-140px;animation:float 14s ease-in-out infinite reverse}
+section.lit{overflow:hidden}
+/* Luz roxa ampla cobrindo a seção inteira, sumindo aos poucos no topo e na base */
+section.lit::before{content:"";position:absolute;inset:-12% -8%;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(55% 50% at 18% 38%,rgba(84,66,240,.55),transparent 72%),
+    radial-gradient(55% 50% at 82% 62%,rgba(139,61,255,.5),transparent 72%),
+    radial-gradient(80% 60% at 50% 50%,rgba(70,40,170,.35),transparent 78%);
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);
+  animation:litMove 16s ease-in-out infinite alternate}
+@keyframes litMove{0%{transform:translate(-3%,0) scale(1)}100%{transform:translate(3%,2%) scale(1.06)}}
 section>.wrap{position:relative;z-index:1}
 /* Hierarquia */
 h1{font-size:62px;font-weight:500;line-height:1.05;letter-spacing:-.025em;color:#fff}
@@ -315,8 +321,6 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 }
 @media (max-width:640px){
   section{padding:54px 0}
-  section.lit::before{width:340px;height:340px;left:-120px}
-  section.lit::after{width:320px;height:320px;right:-120px}
   .wrap{width:calc(100% - 32px)}
   .hero{min-height:auto;padding-bottom:56px}
   .hero-body{padding-top:90px}
