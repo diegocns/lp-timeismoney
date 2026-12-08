@@ -30,11 +30,11 @@ section{padding:72px 0;position:relative}
 .glow{background:radial-gradient(55% 45% at 50% 50%,rgba(124,77,255,.13),transparent 75%)}
 
 
-/* Iluminação flutuante na passagem entre seções (mesma do CTA final), alternando os lados */
-section:not(.hero)::before{content:"";position:absolute;top:0;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.32;pointer-events:none;z-index:0;transform:translateY(-50%);animation:floatSep 12s ease-in-out infinite}
-section:not(.hero):nth-of-type(odd)::before{left:-120px;background:#5E4FF0}
-section:not(.hero):nth-of-type(even)::before{right:-120px;background:#8B3DFF;animation-duration:14s;animation-direction:reverse}
-@keyframes floatSep{0%,100%{transform:translate(0,-50%)}50%{transform:translate(50px,-40%)}}
+/* Seções iluminadas (mesma luz do CTA final), alternando com seções pretas */
+section.lit{overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent)}
+section.lit::before,section.lit::after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px)}
+section.lit::before{width:620px;height:520px;background:#4B3DE0;opacity:.32;top:-120px;left:-140px;animation:float 12s ease-in-out infinite}
+section.lit::after{width:560px;height:520px;background:#8B3DFF;opacity:.28;bottom:-160px;right:-140px;animation:float 14s ease-in-out infinite reverse}
 section>.wrap{position:relative;z-index:1}
 /* Hierarquia */
 h1{font-size:62px;font-weight:500;line-height:1.05;letter-spacing:-.025em;color:#fff}
@@ -315,7 +315,8 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 }
 @media (max-width:640px){
   section{padding:54px 0}
-  section:not(.hero)::before{width:260px;height:260px;filter:blur(70px)}
+  section.lit::before{width:340px;height:340px;left:-120px}
+  section.lit::after{width:320px;height:320px;right:-120px}
   .wrap{width:calc(100% - 32px)}
   .hero{min-height:auto;padding-bottom:56px}
   .hero-body{padding-top:90px}
@@ -386,7 +387,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 </section>
 
 <!-- SEÇÃO 3 - ANTES x DEPOIS -->
-<section class="glow">
+<section class="lit">
   <div class="wrap">
     <div class="sec-head rv"><h2>Se você vive alguma dessas situações, o <strong>Time is Money</strong> pode ajudar:</h2></div>
     <div class="vs">
@@ -462,7 +463,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 </section>
 
 <!-- DEPOIMENTOS -->
-<section class="glow">
+<section class="lit">
   <div class="wrap">
     <div class="sec-head rv"><h2>Gestores que já enxergam <strong style="white-space:nowrap">o tempo do time</strong></h2></div>
     <div class="vc rv">
@@ -485,7 +486,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 </section>
 
 <!-- SEÇÃO 5 - CALCULADORA -->
-<section class="glow" id="calculadora">
+<section id="calculadora">
   <div class="wrap">
     <div class="sec-head rv"><h2>Quanto do tempo do seu time pode <strong>virar resultado?</strong></h2></div>
     <div class="how rv"><span><b>1</b>Informe sua folha</span><span><b>2</b>Diga quanto do tempo vira entrega</span><span><b>3</b>Veja o custo e o potencial</span></div>
@@ -529,10 +530,9 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 </section>
 
 <!-- SEÇÃO 6 - CTA FINAL -->
-<section style="overflow:hidden">
+<section class="lit">
   <div class="wrap">
     <div class="final-card rv">
-      <span class="orb o1"></span><span class="orb o2"></span>
       <h2>Descubra quanto seu time pode <strong style="white-space:nowrap">render a mais.</strong></h2>
       <p class="sub">Instale em 15 minutos e receba o primeiro relatório no dia seguinte.</p>
       <div class="ticker">
