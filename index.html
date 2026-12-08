@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time is Money | Monitoramento de telas com IA</title>
+<meta name="description" content="Monitoramento de telas com IA que aumenta a produtividade do seu time em até 40% e reduz o custo da sua folha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* superfícies (elevação no escuro = superfície mais clara, não sombra) */
+  --s0:oklch(13% .06 287);  /* fundo */
+  --s1:oklch(17% .08 287);  /* faixa / seção alternada */
+  --s2:oklch(21% .10 285);  /* card */
+  --s3:oklch(26% .11 284);  /* elemento dentro do card / hover */
+  /* marca em OKLCH (≈ #5E4FF0, #7F5DE6, #8f80ff, #b3a6ff) */
+  --p1:oklch(55% .23 277); --p2:oklch(59% .2 290); --p3:oklch(67% .17 284); --p4:oklch(77% .11 288);
+  --txt:#fff; --mut:oklch(80% .04 287); --dim:oklch(62% .05 287);
+  --ok:oklch(77% .18 155); --bad:oklch(70% .17 12);
+  /* bordas semitransparentes que se misturam ao fundo */
+  --line:color-mix(in oklch, var(--p4) 16%, transparent);
+  --line2:color-mix(in oklch, var(--p4) 28%, transparent);
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Schibsted Grotesk",system-ui,sans-serif;background:var(--s0);color:var(--txt);line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{width:min(1160px,100% - 40px);margin:0 auto}
+section{padding:88px 0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;text-align:center;max-width:780px;margin:0 auto 44px}
+.hl{background:linear-gradient(90deg in oklch,var(--p3),var(--p4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg in oklch,var(--p1),var(--p2));color:#fff;font-family:inherit;font-weight:700;font-size:17px;line-height:1;padding:18px 30px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px color-mix(in oklch,var(--p1) 45%,transparent);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 36px color-mix(in oklch,var(--p1) 60%,transparent)}
+.cta-row{text-align:center;margin-top:44px}
+.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+/* HEADER */
+header{position:absolute;inset:0 0 auto;z-index:5;padding:22px 0}
+header img{height:38px;width:auto}
+
+/* HERO */
+.hero{position:relative;padding:120px 0 80px;background:radial-gradient(1000px 600px at 15% 0%,color-mix(in oklch,var(--p1) 35%,transparent),transparent 60%),radial-gradient(800px 500px at 100% 30%,color-mix(in oklch,var(--p2) 25%,transparent),transparent 60%),linear-gradient(180deg in oklch,var(--s1),var(--s0));overflow:hidden}
+@media (min-width:981px){.hero{min-height:100vh;min-height:100dvh}}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}
+.tag{display:inline-block;background:color-mix(in oklch,var(--p1) 22%,transparent);border:1px solid color-mix(in oklch,var(--p3) 45%,transparent);color:var(--mut);font-weight:600;font-size:14px;padding:8px 16px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:clamp(32px,4.4vw,54px);font-weight:800}
+.hero p.lead{color:var(--mut);font-size:clamp(17px,1.6vw,20px);margin:22px 0 34px;max-width:560px}
+/* moldura com raio concêntrico: interno = externo − espaçamento */
+.shot{--ro:22px;--gap:8px;padding:var(--gap);border-radius:var(--ro);background:var(--s2);border:1px solid var(--line)}
+.shot-in{border-radius:calc(var(--ro) - var(--gap));overflow:hidden;background:#fff}
+.shot-bar{display:flex;gap:6px;padding:10px 12px;background:var(--s3)}
+.shot-bar i{width:9px;height:9px;border-radius:50%;background:color-mix(in oklch,var(--p4) 35%,transparent)}
+/* tela some nas bordas em vez de cortar seco */
+.hero-shot{-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}
+
+/* FORM */
+.form-card{--ro:24px;background:#fff;color:oklch(24% .08 287);border-radius:var(--ro);padding:30px 28px;box-shadow:0 30px 80px rgba(0,0,0,.45);scroll-margin-top:24px}
+.form-card h3{font-size:22px;font-weight:800;margin-bottom:4px}
+.form-card .sub{color:oklch(52% .04 287);font-size:14.5px;margin-bottom:20px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:600;color:oklch(36% .06 287);margin-bottom:5px}
+.field input,.field select{width:100%;font:inherit;font-size:15.5px;padding:13px 14px;border:1.5px solid color-mix(in oklch,var(--p1) 18%,transparent);border-radius:12px;background:oklch(98% .01 287);color:oklch(24% .08 287);outline:none;transition:border-color .15s,background .15s}
+.field input:focus,.field select:focus{border-color:var(--p1);background:#fff}
+.field.err input,.field.err select{border-color:var(--bad)}
+.form-card .btn{width:100%;margin-top:8px}
+.form-note{font-size:12.5px;color:oklch(62% .03 287);text-align:center;margin-top:12px}
+.form-ok{display:none;text-align:center;padding:30px 6px}
+.form-ok .ic{width:62px;height:62px;border-radius:50%;background:color-mix(in oklch,var(--ok) 18%,transparent);color:oklch(58% .16 155);display:grid;place-items:center;margin:0 auto 14px;font-size:30px;animation:swap .45s ease both}
+.form-ok .ic .i{stroke-width:2.6}
+.form-ok h3{margin-bottom:8px}
+.form-ok p{color:oklch(52% .04 287)}
+
+/* NÚMEROS */
+.nums{background:var(--s1);border-block:1px solid var(--line)}
+.num-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.num{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:30px 24px;text-align:center}
+.num b{display:block;font-size:clamp(34px,3.6vw,48px);font-weight:800;line-height:1;margin-bottom:10px;background:linear-gradient(90deg in oklch,#fff,var(--p4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.num span{color:var(--mut);font-size:15.5px}
+
+/* DOR x SOLUÇÃO */
+.pain{max-width:980px;margin:0 auto;border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+.pain-head,.pain-row{display:grid;grid-template-columns:1fr 1fr}
+.pain-head div{padding:18px 26px;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.pain-head div:first-child{background:var(--s2);color:oklch(82% .08 12)}
+.pain-head div:last-child{background:var(--p1)}
+.pain-row div{padding:24px 26px;font-size:17px;display:flex;gap:14px;align-items:flex-start;border-top:1px solid var(--line)}
+.pain-row div:first-child{background:var(--s1);color:oklch(93% .02 287)}
+.pain-row div:last-child{background:var(--s2)}
+.pain-row .ic{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;margin-top:1px}
+.pain-row .ic .i{stroke-width:2.2}
+.pain-row div:first-child .ic{background:color-mix(in oklch,var(--bad) 16%,transparent);color:var(--bad)}
+.pain-row div:last-child .ic{background:color-mix(in oklch,var(--ok) 16%,transparent);color:var(--ok)}
+
+/* MECANISMO */
+.mech{background:linear-gradient(180deg in oklch,var(--s0),var(--s1))}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:56px}
+.step{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px}
+.step .n{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg in oklch,var(--p1),var(--p2));display:grid;place-items:center;font-weight:800;margin-bottom:16px}
+.step h3{font-size:20px;margin-bottom:8px}
+.step p{color:var(--mut)}
+.sides{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
+.side-lists{display:grid;gap:18px}
+.side{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.side h4{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--p4);margin-bottom:14px}
+.side li{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:16.5px}
+.side li .ic{flex:0 0 22px;height:22px;margin-top:1px;border-radius:50%;background:var(--s3);color:var(--p4);display:grid;place-items:center;font-size:13px}
+.side li .ic .i{stroke-width:2.2}
+
+/* CALCULADORA */
+.calc-box{--ro:26px;--gap:12px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;border-radius:var(--ro);overflow:hidden;border:1px solid var(--line);background:var(--s2)}
+.calc-in{padding:34px 32px}
+.calc-in .field label{color:var(--mut);font-size:14px}
+.calc-in .field input{background:var(--s1);border-color:var(--line2);color:#fff}
+.calc-in .field input:focus{border-color:var(--p3);background:var(--s1)}
+.range-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.range-top output{font-weight:800;font-size:22px;color:var(--p4)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--p1) var(--fill,50%),var(--s3) var(--fill,50%));padding:0;border:0;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--p1);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--p1);cursor:pointer}
+.range-scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}
+/* resultados encostados na borda: raio concêntrico ao card */
+.calc-out{padding:var(--gap);background:linear-gradient(160deg in oklch,oklch(30% .15 280),oklch(38% .2 285));display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}
+.res{flex:1;display:flex;flex-direction:column;justify-content:center;background:color-mix(in oklch,var(--s0) 40%,transparent);border:1px solid var(--line);border-radius:calc(var(--ro) - var(--gap));padding:24px 26px}
+.res small{display:block;color:var(--mut);font-size:14.5px;margin-bottom:6px}
+.res b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1}
+.res em{font-style:normal;color:var(--mut);font-size:14px}
+.res.lose b{color:oklch(83% .09 12)}
+.res.win{background:color-mix(in oklch,var(--ok) 13%,transparent);border-color:color-mix(in oklch,var(--ok) 38%,transparent)}
+.res.win b{color:oklch(86% .16 155)}
+
+/* CTA FINAL */
+.final{text-align:center;background:radial-gradient(700px 380px at 50% 100%,color-mix(in oklch,var(--p1) 45%,transparent),transparent 70%),var(--s0)}
+.final h2{margin-bottom:14px}
+.final p{color:var(--mut);font-size:19px;margin-bottom:34px}
+
+/* FAQ */
+.faq{max-width:820px;margin:0 auto}
+.faq details{border:1px solid var(--line);background:var(--s2);border-radius:16px;margin-bottom:12px;overflow:hidden;transition:background .2s}
+.faq details[open]{background:var(--s3)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 26px;font-weight:700;font-size:17.5px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+/* troca de ícone com desfoque */
+.faq summary::after{content:"+";font-size:26px;font-weight:500;line-height:1;color:var(--p4);animation:swap .35s ease both}
+.faq details[open] summary::after{content:"–";animation:swap2 .35s ease both}
+@keyframes swap{from{filter:blur(6px);opacity:0;transform:scale(.6)}to{filter:blur(0);opacity:1;transform:none}}
+@keyframes swap2{from{filter:blur(6px);opacity:0;transform:scale(.6)}to{filter:blur(0);opacity:1;transform:none}}
+.faq details p{padding:0 26px 22px;color:var(--mut);font-size:16.5px}
+
+footer{padding:34px 0;border-top:1px solid var(--line);text-align:center;color:var(--dim);font-size:13.5px}
+footer img{height:28px;width:auto;margin:0 auto 10px;opacity:.85}
+
+/* RESPONSIVO */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .hero{padding-top:100px}
+  .num-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .sides{grid-template-columns:1fr}
+  .calc-box{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  section{padding:64px 0}
+  .wrap{width:calc(100% - 32px)}
+  .hero-shot{display:none}
+  .form-card{padding:24px 20px}
+  .num{padding:22px 14px}
+  .num span{font-size:14px}
+  .pain-head{display:none}
+  .pain-row{grid-template-columns:1fr;border-top:1px solid var(--line)}
+  .pain-row div{border-top:0;padding:18px 20px;font-size:16px}
+  .calc-in{padding:26px 20px}
+  .res{padding:20px}
+  .btn{width:100%;padding:18px 20px;font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap"><img src="assets/logo.png" alt="Time is Money"></div>
+</header>
+
+<!-- SEÇÃO 1 - HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="tag">Software de produtividade com IA</span>
+      <h1>Monitoramento de telas com IA que aumenta a produtividade do seu time em <span class="hl">até 40%</span> e reduz o custo da sua folha.</h1>
+      <p class="lead">Veja para onde vai o tempo da equipe e receba orientações diárias para cada colaborador render mais.</p>
+      <div class="shot hero-shot">
+        <div class="shot-in"><div class="shot-bar"><i></i><i></i><i></i></div>
+        <img src="assets/tela.webp" alt="Painel do Time is Money com produtividade e custo improdutivo por colaborador" width="1400" height="320"></div>
+      </div>
+    </div>
+
+    <div class="form-card" id="form">
+      <form id="lead-form" novalidate>
+        <h3>Agende sua demonstração</h3>
+        <p class="sub">Preencha e nossa equipe fala com você pelo WhatsApp.</p>
+        <div class="field"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required></div>
+        <div class="field"><label for="f-tel">Telefone (WhatsApp)</label><input id="f-tel" name="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(00) 00000-0000" required></div>
+        <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="f-emp">Empresa</label><input id="f-emp" name="empresa" autocomplete="organization" required></div>
+        <div class="field"><label for="f-seg">Segmento da sua empresa</label><input id="f-seg" name="segmento" required></div>
+        <div class="field"><label for="f-tam">Quantas pessoas tem na sua empresa?</label>
+          <select id="f-tam" name="tamanho" required>
+            <option value="">Selecione</option>
+            <option>Até 5 pessoas</option>
+            <option>De 6 a 10 pessoas</option>
+            <option>De 11 a 20 pessoas</option>
+            <option>De 21 a 50 pessoas</option>
+            <option>Acima de 50 pessoas</option>
+          </select>
+        </div>
+        <button class="btn" type="submit">Quero uma demonstração gratuita</button>
+        <p class="form-note">Seus dados estão seguros e não serão compartilhados.</p>
+      </form>
+      <div class="form-ok" id="form-ok">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h3>Recebemos seus dados!</h3>
+        <p>Nossa equipe vai chamar você no WhatsApp em breve para agendar a demonstração.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEÇÃO 2 - NÚMEROS -->
+<section class="nums">
+  <div class="wrap">
+    <h2>Produtividade que aparece no resultado</h2>
+    <div class="num-grid">
+      <div class="num"><b>+40%</b><span>de produtividade na equipe</span></div>
+      <div class="num"><b>até 25%</b><span>de eficiência a mais na folha de pagamento</span></div>
+      <div class="num"><b>+15 mil</b><span>empresas atendidas</span></div>
+      <div class="num"><b>+10 anos</b><span>de experiência em gestão de produtividade</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SEÇÃO 3 - DOR E VIRADA -->
+<section>
+  <div class="wrap">
+    <h2>Se você vive alguma dessas situações, o <span class="hl">Time is Money</span> pode ajudar:</h2>
+    <div class="pain">
+      <div class="pain-head"><div>Dor</div><div>Como o Time is Money resolve</div></div>
+      <div class="pain-row">
+        <div><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>O time parece ocupado, mas as entregas atrasam.</div>
+        <div><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Mostra onde o tempo escapa e o que ajustar para entregar mais.</div>
+      </div>
+      <div class="pain-row">
+        <div><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>A folha cresce mais rápido que o resultado.</div>
+        <div><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Calcula quanto o tempo improdutivo custa e onde ganhar eficiência.</div>
+      </div>
+      <div class="pain-row">
+        <div><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Você não sabe onde o trabalho trava nem quem precisa de ajuda.</div>
+        <div><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Aponta gargalos e quem está sobrecarregado, com feedback diário para cada pessoa.</div>
+      </div>
+    </div>
+    <div class="cta-row"><a class="btn" href="#form">Quero conhecer o Time is Money</a></div>
+  </div>
+</section>
+
+<!-- SEÇÃO 4 - MECANISMO -->
+<section class="mech">
+  <div class="wrap">
+    <h2>Como o Time is Money transforma <span class="hl">monitoramento em produtividade</span></h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Instale em minutos</h3><p>Roda leve, em segundo plano, no escritório ou em home office.</p></div>
+      <div class="step"><div class="n">2</div><h3>A IA entende a rotina</h3><p>Classifica sites e aplicativos como produtivos ou não.</p></div>
+      <div class="step"><div class="n">3</div><h3>Receba orientação todo dia</h3><p>Relatório por e-mail ou WhatsApp com o que ajustar.</p></div>
+    </div>
+    <div class="sides">
+      <div class="shot">
+        <div class="shot-in"><div class="shot-bar"><i></i><i></i><i></i></div>
+        <img src="assets/tela-ia-graficos.webp" alt="IA do Time is Money respondendo perguntas sobre a equipe, com gráficos de produtividade" width="1400" height="835" loading="lazy"></div>
+      </div>
+      <div class="side-lists">
+        <div class="side"><h4>Para o gestor</h4><ul>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Visão em tempo real do tempo da equipe</li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Custo do tempo improdutivo em reais</li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Respostas na hora com IA integrada ao ChatGPT</li>
+        </ul></div>
+        <div class="side"><h4>Para o colaborador</h4><ul>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Feedback diário e personalizado</li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Clareza sobre metas e foco</li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Dedicação reconhecida com dados</li>
+        </ul></div>
+      </div>
+    </div>
+    <div class="cta-row"><a class="btn" href="#form">Quero ver como funciona</a></div>
+  </div>
+</section>
+
+<!-- SEÇÃO 5 - CALCULADORA -->
+<section>
+  <div class="wrap">
+    <h2>Quanto do tempo do seu time pode <span class="hl">virar resultado?</span></h2>
+    <div class="calc-box">
+      <div class="calc-in">
+        <div class="field"><label for="c-folha">Folha de pagamento mensal (R$)</label><input id="c-folha" inputmode="numeric" value="R$ 50.000"></div>
+        <div class="field"><label for="c-colab">Número de colaboradores</label><input id="c-colab" inputmode="numeric" value="15"></div>
+        <div class="field">
+          <div class="range-top"><label for="c-prod">Quanto do tempo do seu time vira entrega hoje?</label><output id="c-prod-out">60%</output></div>
+          <input id="c-prod" type="range" min="30" max="90" step="5" value="60">
+          <div class="range-scale"><span>30%</span><span>90%</span></div>
+        </div>
+      </div>
+      <div class="calc-out">
+        <div class="res lose"><small>Tempo que hoje não vira resultado</small><b id="r-x">R$ 0</b><em>por mês, ou <strong id="r-y">R$ 0</strong> por ano</em></div>
+        <div class="res win"><small>Potencial com o Time is Money</small><b id="r-z">R$ 0</b><em>por mês a mais em produtividade</em></div>
+      </div>
+    </div>
+    <div class="cta-row"><a class="btn" href="#form">Quero recuperar esse tempo</a></div>
+  </div>
+</section>
+
+<!-- SEÇÃO 6 - CTA FINAL -->
+<section class="final">
+  <div class="wrap">
+    <h2>Descubra quanto seu time pode render a mais.</h2>
+    <p>Instale em 15 minutos e receba o primeiro relatório no dia seguinte.</p>
+    <a class="btn" href="#form">Quero agendar minha demonstração</a>
+  </div>
+</section>
+
+<!-- SEÇÃO 7 - FAQ -->
+<section>
+  <div class="wrap">
+    <h2>Perguntas frequentes</h2>
+    <div class="faq">
+      <details><summary>Meu time vai se sentir vigiado?</summary><p>Não. O foco é desenvolvimento: cada colaborador recebe o próprio feedback para evoluir, e quem se dedica tem isso reconhecido.</p></details>
+      <details><summary>O monitoramento está de acordo com a LGPD?</summary><p>Sim. O acesso aos dados é hierárquico, só gestores autorizados visualizam as informações e oferecemos um aditivo contratual para os colaboradores assinarem, caso sua empresa queira formalizar.</p></details>
+      <details><summary>Quem tem acesso às gravações e aos dados?</summary><p>Somente a sua empresa. A equipe do Time is Money não acessa vídeos nem conteúdos dos seus colaboradores.</p></details>
+      <details><summary>Funciona para equipes em home office?</summary><p>Sim. Funciona no escritório, em home office ou no modelo híbrido, sempre nos computadores de trabalho da empresa, nunca em aparelhos pessoais.</p></details>
+      <details><summary>O sistema deixa o computador lento?</summary><p>Não. Ele é leve, roda em segundo plano e não atrapalha o dia a dia.</p></details>
+      <details><summary>Quanto tempo leva para começar?</summary><p>Poucos minutos. Nossa equipe cuida da instalação e acompanha você desde o início.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <img src="assets/logo.png" alt="Time is Money">
+  © 2026 Time is Money. Todos os direitos reservados.
+</footer>
+
+<script>
+/* ===== Configuração do envio (preencher quando o fluxo de leads estiver definido) ===== */
+const WEBHOOK_URL = ''; // ex.: webhook do n8n
+
+/* ---------- CTAs: rolar até o formulário e focar o primeiro campo ---------- */
+document.querySelectorAll('a[href="#form"]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('form').scrollIntoView({behavior:'smooth', block:'start'});
+  setTimeout(() => { const f = document.getElementById('f-nome'); if (f && f.offsetParent) f.focus({preventScroll:true}); }, 650);
+}));
+
+/* ---------- Formulário ---------- */
+const tel = document.getElementById('f-tel');
+tel.addEventListener('input', () => {
+  let d = tel.value.replace(/\D/g,'').slice(0,11);
+  if (d.length > 6) tel.value = `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`;
+  else if (d.length > 2) tel.value = `(${d.slice(0,2)}) ${d.slice(2)}`;
+  else tel.value = d;
+});
+
+const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|fbclid|gclid)/.test(k)));
+
+document.getElementById('lead-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target; let ok = true;
+  form.querySelectorAll('[required]').forEach(el => {
+    let valid = el.value.trim() !== '';
+    if (el.type === 'email') valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+    if (el.id === 'f-tel') valid = el.value.replace(/\D/g,'').length >= 10;
+    el.closest('.field').classList.toggle('err', !valid);
+    if (!valid) ok = false;
+  });
+  if (!ok) { form.querySelector('.err input, .err select').focus(); return; }
+
+  const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Enviando...';
+  const data = Object.fromEntries(new FormData(form));
+  Object.assign(data, utm, { pagina: location.href, enviado_em: new Date().toISOString() });
+  try {
+    if (WEBHOOK_URL) await fetch(WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  } catch (err) { console.error(err); }
+  form.style.display = 'none';
+  document.getElementById('form-ok').style.display = 'block';
+});
+document.querySelectorAll('.field input, .field select').forEach(el => el.addEventListener('input', () => el.closest('.field').classList.remove('err')));
+
+/* ---------- Calculadora ---------- */
+const brl = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
+const cFolha = document.getElementById('c-folha'), cColab = document.getElementById('c-colab'), cProd = document.getElementById('c-prod');
+const num = s => parseInt(String(s).replace(/\D/g,''),10) || 0;
+function calc(){
+  const folha = num(cFolha.value), p = +cProd.value / 100;
+  const x = folha * (1 - p), y = x * 12, z = folha * Math.min(.25, 1 - p);
+  document.getElementById('r-x').textContent = brl(x);
+  document.getElementById('r-y').textContent = brl(y);
+  document.getElementById('r-z').textContent = brl(z);
+  document.getElementById('c-prod-out').textContent = cProd.value + '%';
+  cProd.style.setProperty('--fill', ((cProd.value - 30) / 60 * 100) + '%');
+}
+cFolha.addEventListener('input', () => { const v = num(cFolha.value); cFolha.value = v ? brl(v) : ''; calc(); });
+cColab.addEventListener('input', () => { cColab.value = String(num(cColab.value) || '').slice(0,5); });
+cProd.addEventListener('input', calc);
+calc();
+</script>
+</body>
+</html>
