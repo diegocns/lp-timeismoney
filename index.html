@@ -752,6 +752,11 @@ const ico = {
   off:'<svg class="off" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg>',
   on:'<svg class="on" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>'
 };
+/* Carrossel infinito: 3 cópias da lista, começa na do meio e volta ao centro sem salto visível */
+const track = $('#vc-track');
+const orig = [...track.children];
+orig.forEach(b => track.insertBefore(b.cloneNode(true), orig[0]));
+orig.forEach(b => track.appendChild(b.cloneNode(true)));
 const vids = $$('.vid');
 vids.forEach(box => {
   const n = box.dataset.n;
@@ -778,10 +783,26 @@ const vio = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) v.play().catch(()=>{}); else { v.pause(); }
 }), {threshold:.6});
 vids.forEach(b => vio.observe(b));
-const track = $('#vc-track');
 const stepW = () => vids[0].offsetWidth + 18;
-$('.vc-nav.prev').addEventListener('click', () => track.scrollBy({left:-stepW(), behavior:'smooth'}));
-$('.vc-nav.next').addEventListener('click', () => track.scrollBy({left:stepW(), behavior:'smooth'}));
+const setW = () => stepW() * orig.length;
+const recenter = () => {
+  const w = setW();
+  if (track.scrollLeft < w * .5) track.scrollLeft += w;
+  else if (track.scrollLeft > w * 1.5) track.scrollLeft -= w;
+};
+requestAnimationFrame(() => { track.scrollLeft = setW(); });
+let st; track.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(recenter, 140); }, {passive:true});
+let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; track.scrollLeft = setW(); } });
+const go2 = d => { recenter(); track.scrollBy({left:d*stepW(), behavior:'smooth'}); };
+$('.vc-nav.prev').addEventListener('click', () => { go2(-1); hold(); });
+$('.vc-nav.next').addEventListener('click', () => { go2(1); hold(); });
+/* Avanço automático: para com o mouse em cima, com som ligado ou fora da tela */
+let held = 0, hover = false, onScreen = false;
+const hold = () => held = Date.now() + 9000;
+track.addEventListener('mouseenter', () => hover = true); track.addEventListener('mouseleave', () => hover = false);
+['touchstart','wheel','pointerdown'].forEach(ev => track.addEventListener(ev, hold, {passive:true}));
+new IntersectionObserver(es => onScreen = es[0].isIntersecting, {threshold:.3}).observe(track);
+setInterval(() => { if (onScreen && !hover && Date.now() > held && !track.querySelector('.vid.sound')) go2(1); }, 4500);
 
 /* Calculadora
    X = folha × (1 − entrega)  ·  Y = X × 12  ·  por colaborador = X ÷ colaboradores
