@@ -110,6 +110,10 @@ h3{font-size:22px;font-weight:600;line-height:1.3;color:#fff}
 .hero .wrap{flex:1;display:flex;flex-direction:column}
 .logo{height:50px;width:auto;align-self:center}
 .hero h1{font-size:54px;max-width:980px}
+/* Destaques da headline: degradê, marca-texto e sublinhado */
+.hero h1 .gr{background:linear-gradient(90deg,#A98BFF,#FF8AA3);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero h1 .mk{background:linear-gradient(rgba(94,79,240,.55),rgba(94,79,240,.55)) 0 .68em/100% .5em no-repeat;padding:0 .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero h1 .u{text-decoration:underline;text-decoration-color:#FF8AA3;text-decoration-thickness:.06em;text-underline-offset:.1em;text-decoration-skip-ink:none}
 .hero-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;max-width:1000px;margin:0 auto;padding-top:90px}
 .hero .lead{margin:26px auto 38px;max-width:680px}
 
@@ -428,7 +432,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   <div class="wrap">
     <img class="logo" src="assets/logo.png" alt="Time is Money">
     <div class="hero-body">
-      <h1>Aumente em <strong style="white-space:nowrap">até 40%</strong> a produtividade do seu time com monitoramento de telas por IA, sem contratar mais ninguém</h1>
+      <h1>Aumente em <strong class="gr" style="white-space:nowrap">até 40%</strong> <span class="mk">a produtividade</span> do seu time com <span class="u">monitoramento de telas por IA</span>, <span class="gr">sem contratar mais ninguém</span></h1>
       <p class="lead">O Time is Money mostra para onde vai o tempo da sua equipe e usa IA para orientar cada colaborador todos os dias. Mais entregas, menos retrabalho e decisões com base em dados.</p>
       <a class="btn" href="#form" data-open>Quero uma demonstração gratuita</a>
     </div>
