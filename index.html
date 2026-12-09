@@ -934,12 +934,13 @@ setInterval(() => {
   $('#lb-dv').textContent = val;
   if (revealed && lbClosed && !lbReopened) { lbClosed = false; lbReopened = true; }
   $('#lb-pv').textContent = val;
-  /* Reserva o espaço do maior valor de dois dígitos ("R$ 88,88") (medido uma vez por tamanho de tela) */
+  /* Reserva o espaço do maior valor de dois dígitos ("R$ 88,88") (medido de novo se a tela mudar ou a fonte terminar de carregar) */
   [$('#lb-mv'), $('#lb-pv'), $('#lb-dv')].forEach(el => {
-    if (!el || !el.offsetParent || el.dataset.vw == innerWidth) return;
+    const key = innerWidth + document.fonts.status;
+    if (!el || !el.offsetParent || el.dataset.vw === key) return;
     const t = el.textContent; let w = 0; el.style.setProperty('--vw', '0px');
     for (const d of '0123456789') { el.textContent = `R$ ${d}${d},${d}${d}`; w = Math.max(w, el.getBoundingClientRect().width); }
-    el.style.setProperty('--vw', Math.ceil(w) + 'px'); el.textContent = t; el.dataset.vw = innerWidth;
+    el.style.setProperty('--vw', Math.ceil(w) + 'px'); el.textContent = t; el.dataset.vw = key;
   });
   const busy = lbSeen.size > 0 || modal.classList.contains('open') || (Date.now()-t0) < 1200;
   lb.classList.toggle('show', !busy && !lbClosed);
