@@ -39,12 +39,17 @@ body{padding-bottom:96px}
 .lb-txt{flex:1;min-width:0;line-height:1.35}
 .lb-txt p{font-size:15px;color:#fff}
 .lb-txt b{color:#ff8aa3;font-size:19px;font-weight:700;white-space:nowrap}
-.lb-txt small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#ff8aa3;margin-bottom:2px}
+.lb-txt small{display:none;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#ff8aa3;margin-bottom:2px}
 .lb-go .sm{display:none}
 .lb-m{display:none}
 #lb-ms{display:none}
 .lb-go{flex:0 0 auto;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7A66FF,#4A36D9);border:0;border-radius:10px;padding:11px 16px;cursor:pointer;white-space:nowrap}
-.lb-x{flex:0 0 30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#a9a6c4;font-size:18px;line-height:1;cursor:pointer}
+.lb-x{flex:0 0 30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#a9a6c4;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+/* Barra minimizada: selo no canto com o valor subindo; um toque abre de novo */
+.lb-pill{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,107,139,.4);background:rgba(12,9,26,.92);backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:13px;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.8);transform:translateY(160%);transition:transform .4s cubic-bezier(.2,.9,.3,1.1)}
+.lb-pill.show{transform:none}
+.lb-pill b{color:#ff8aa3;font-size:15px;white-space:nowrap}
+.lb-pill span{color:#a9a6c4}
 /* Seções iluminadas (mesma luz do CTA final), alternando com seções pretas */
 section.lit{overflow-x:clip;overflow-y:visible}
 /* Luz roxa ampla cobrindo a seção inteira, sumindo aos poucos no topo e na base */
@@ -679,11 +684,12 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   </div>
 </div>
 
+<button class="lb-pill" id="lb-pill" type="button" aria-label="Mostrar custo ao vivo"><i class="lb-dot"></i><b id="lb-pv">R$ 0,00</b><span>perdidos</span></button>
 <div class="livebar" id="livebar" role="status">
   <i class="lb-dot"></i>
   <div class="lb-txt"><small id="lb-tag">Média de mercado · ao vivo</small><p id="lb-p"></p><div class="lb-m"><span class="lb-l1"><b id="lb-mv">R$ 0,00</b> <span>perdidos</span></span><i>desde que você abriu a página</i></div></div>
   <button class="lb-go" type="button"><span class="lg">Calcular o meu</span><span class="sm">Calcular</span></button>
-  <button class="lb-x" type="button" aria-label="Fechar">×</button>
+  <button class="lb-x" type="button" aria-label="Minimizar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
   <em id="lb-ms"></em>
 </div>
 <script>
@@ -904,8 +910,11 @@ const live = () => revealed ? vals() : {...BASE, x: BASE.folha*(1-BASE.p)};
 const brlK = v => v >= 1e6 ? `R$ ${(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi` : v >= 1000 ? `R$ ${(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil` : brl(v);
 const brl2 = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
 const lb = $('#livebar'); let lbClosed = false, lbBlock = 0;
-setTimeout(() => { if (!lbClosed) lb.classList.add('show'); }, 1200);
-$('.lb-x').addEventListener('click', () => { lbClosed = true; lb.classList.remove('show'); });
+const lbPill = $('#lb-pill');
+$('.lb-x').addEventListener('click', () => { lbClosed = true; });
+lbPill.addEventListener('click', () => { lbClosed = false; });
+/* Quem minimizou vê a barra aberta de novo uma única vez: quando calcula com os próprios dados */
+let lbReopened = false;
 const toCalc = () => $('#calculadora').scrollIntoView({behavior:'smooth'});
 $('.lb-go').addEventListener('click', toCalc);
 $('.lb-txt').addEventListener('click', () => { if (innerWidth <= 350) toCalc(); });
@@ -920,8 +929,11 @@ setInterval(() => {
   $('#lb-ms').innerHTML = [`${brlK(L.folha)} de folha`, `${L.colab} colaboradores`, `${Math.round(L.p*100)}% de produtividade`].map((t,i,a) => `<span>${t}${i < a.length-1 ? " ·" : ""}</span>`).join(" ");
   $('#lb-tag').textContent = revealed ? 'Seus dados · ao vivo' : 'Média de mercado · ao vivo';
   $('#lb-p').innerHTML = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brlK(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu <b>${brl2(L.x / (22*8*3600) * sec)}</b> desde que abriu esta página.`;
-  const hide = lbClosed || lbSeen.size > 0 || modal.classList.contains('open') || (Date.now()-t0) < 1200;
-  lb.classList.toggle('show', !hide);
+  if (revealed && lbClosed && !lbReopened) { lbClosed = false; lbReopened = true; }
+  $('#lb-pv').textContent = val;
+  const busy = lbSeen.size > 0 || modal.classList.contains('open') || (Date.now()-t0) < 1200;
+  lb.classList.toggle('show', !busy && !lbClosed);
+  lbPill.classList.toggle('show', !busy && lbClosed);
 }, 250);
 setInterval(() => {
   const {x, folha} = live(); const perSec = x / (22*8*3600);
