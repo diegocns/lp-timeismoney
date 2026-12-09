@@ -41,6 +41,8 @@ body{padding-bottom:96px}
 .lb-txt b{color:#ff8aa3;font-size:19px;font-weight:700;white-space:nowrap}
 .lb-txt small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#ff8aa3;margin-bottom:2px}
 .lb-go .sm{display:none}
+.lb-m{display:none}
+#lb-ms{display:none}
 .lb-go{flex:0 0 auto;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7A66FF,#4A36D9);border:0;border-radius:10px;padding:11px 16px;cursor:pointer;white-space:nowrap}
 .lb-x{flex:0 0 30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#a9a6c4;font-size:18px;line-height:1;cursor:pointer}
 /* Seções iluminadas (mesma luz do CTA final), alternando com seções pretas */
@@ -387,6 +389,10 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   .livebar{bottom:10px;gap:10px;padding:10px 10px 10px 14px;width:calc(100% - 16px)}
   .lb-txt p{font-size:13px;line-height:1.35}.lb-txt b{font-size:15px}.lb-txt small{font-size:10.5px}.lb-dot{display:none}
   .lb-go .lg{display:none}.lb-go .sm{display:inline}
+  #lb-p{display:none}.lb-m{display:block;line-height:1.25}
+  .lb-m b{font-size:20px;color:#ff8aa3}.lb-m span{font-size:13px;color:#fff}
+  .livebar{flex-wrap:wrap;row-gap:6px}
+  #lb-ms{display:block;flex:0 0 100%;font-style:normal;font-size:11.5px;color:#8d8aa8;padding-top:7px;border-top:1px solid rgba(255,255,255,.07)}
   .lb-go{padding:10px 12px;font-size:13px}.lb-x{flex-basis:26px;height:26px}
   .faq summary{font-size:18px}
   .dialog{padding:22px 20px}
@@ -671,9 +677,10 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 
 <div class="livebar" id="livebar" role="status">
   <i class="lb-dot"></i>
-  <div class="lb-txt"><small id="lb-tag">Média de mercado · ao vivo</small><p id="lb-p"></p></div>
+  <div class="lb-txt"><small id="lb-tag">Média de mercado · ao vivo</small><p id="lb-p"></p><div class="lb-m"><b id="lb-mv">R$ 0,00</b> <span>perdidos desde que você abriu a página</span></div></div>
   <button class="lb-go" type="button"><span class="lg">Calcular o meu</span><span class="sm">Calcular</span></button>
   <button class="lb-x" type="button" aria-label="Fechar">×</button>
+  <em id="lb-ms"></em>
 </div>
 <script>
 /* Envio do formulário: preencher quando o fluxo de leads estiver definido */
@@ -900,6 +907,9 @@ const lbIO = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ?
 [$('#calc-out'), $('.calc'), $('.ticker')].filter(Boolean).forEach(el => lbIO.observe(el));
 setInterval(() => {
   const L = live(), sec = (Date.now()-t0)/1000;
+  const val = brl2(L.x / (22*8*3600) * sec);
+  $('#lb-mv').textContent = val;
+  $('#lb-ms').textContent = `Folha ${brl(L.folha)} · ${L.colab} pessoas · ${Math.round(L.p*100)}% produtivas`;
   $('#lb-tag').textContent = revealed ? 'Seus dados · ao vivo' : 'Média de mercado · ao vivo';
   $('#lb-p').innerHTML = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brl(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu <b>${brl2(L.x / (22*8*3600) * sec)}</b> desde que abriu esta página.`;
   const hide = lbClosed || lbSeen.size > 0 || modal.classList.contains('open') || (Date.now()-t0) < 1200;
