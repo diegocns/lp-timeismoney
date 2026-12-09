@@ -687,7 +687,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 <button class="lb-pill" id="lb-pill" type="button" aria-label="Mostrar custo ao vivo"><i class="lb-dot"></i><b id="lb-pv">R$ 0,00</b><span>perdidos</span></button>
 <div class="livebar" id="livebar" role="status">
   <i class="lb-dot"></i>
-  <div class="lb-txt"><small id="lb-tag">Média de mercado · ao vivo</small><p id="lb-p"></p><div class="lb-m"><span class="lb-l1"><b id="lb-mv">R$ 0,00</b> <span>perdidos</span></span><i>desde que você abriu a página</i></div></div>
+  <div class="lb-txt"><p id="lb-p"></p><div class="lb-m"><span class="lb-l1"><b id="lb-mv">R$ 0,00</b> <span>perdidos</span></span><i>desde que você abriu a página</i></div></div>
   <button class="lb-go" type="button"><span class="lg">Calcular o meu</span><span class="sm">Calcular</span></button>
   <button class="lb-x" type="button" aria-label="Minimizar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
   <em id="lb-ms"></em>
@@ -927,7 +927,6 @@ setInterval(() => {
   const val = brl2(L.x / (22*8*3600) * sec);
   $('#lb-mv').textContent = val;
   $('#lb-ms').innerHTML = [`${brlK(L.folha)} de folha`, `${L.colab} colaboradores`, `${Math.round(L.p*100)}% de produtividade`].map((t,i,a) => `<span>${t}${i < a.length-1 ? " ·" : ""}</span>`).join(" ");
-  $('#lb-tag').textContent = revealed ? 'Seus dados · ao vivo' : 'Média de mercado · ao vivo';
   $('#lb-p').innerHTML = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brlK(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu <b>${brl2(L.x / (22*8*3600) * sec)}</b> desde que abriu esta página.`;
   if (revealed && lbClosed && !lbReopened) { lbClosed = false; lbReopened = true; }
   $('#lb-pv').textContent = val;
