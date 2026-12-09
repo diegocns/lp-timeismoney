@@ -49,6 +49,8 @@ body{padding-bottom:96px}
 .lb-pill{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,107,139,.4);background:rgba(12,9,26,.92);backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:13px;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.8);transform:translateY(160%);transition:transform .4s cubic-bezier(.2,.9,.3,1.1)}
 .lb-pill.show{transform:none}
 .lb-pill b{color:#ff8aa3;font-size:15px;white-space:nowrap}
+/* Valor com largura reservada, para a palavra ao lado não andar */
+#lb-mv,#lb-pv,#lb-dv{display:inline-block;min-width:var(--vw,0);text-align:left}
 .lb-pill span{color:#a9a6c4}
 /* Seções iluminadas (mesma luz do CTA final), alternando com seções pretas */
 section.lit{overflow-x:clip;overflow-y:visible}
@@ -927,9 +929,18 @@ setInterval(() => {
   const val = brl2(L.x / (22*8*3600) * sec);
   $('#lb-mv').textContent = val;
   $('#lb-ms').innerHTML = [`${brlK(L.folha)} de folha`, `${L.colab} colaboradores`, `${Math.round(L.p*100)}% de produtividade`].map((t,i,a) => `<span>${t}${i < a.length-1 ? " ·" : ""}</span>`).join(" ");
-  $('#lb-p').innerHTML = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brlK(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu <b>${brl2(L.x / (22*8*3600) * sec)}</b> desde que abriu esta página.`;
+  const head = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brlK(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu`;
+  if ($('#lb-p').dataset.head !== head) { $('#lb-p').dataset.head = head; $('#lb-p').innerHTML = `${head} <b id="lb-dv"></b> desde que abriu esta página.`; }
+  $('#lb-dv').textContent = val;
   if (revealed && lbClosed && !lbReopened) { lbClosed = false; lbReopened = true; }
   $('#lb-pv').textContent = val;
+  /* Reserva o espaço do maior valor de dois dígitos ("R$ 88,88") (medido uma vez por tamanho de tela) */
+  [$('#lb-mv'), $('#lb-pv'), $('#lb-dv')].forEach(el => {
+    if (!el || !el.offsetParent || el.dataset.vw == innerWidth) return;
+    const t = el.textContent; let w = 0; el.style.setProperty('--vw', '0px');
+    for (const d of '0123456789') { el.textContent = `R$ ${d}${d},${d}${d}`; w = Math.max(w, el.getBoundingClientRect().width); }
+    el.style.setProperty('--vw', Math.ceil(w) + 'px'); el.textContent = t; el.dataset.vw = innerWidth;
+  });
   const busy = lbSeen.size > 0 || modal.classList.contains('open') || (Date.now()-t0) < 1200;
   lb.classList.toggle('show', !busy && !lbClosed);
   lbPill.classList.toggle('show', !busy && lbClosed);
