@@ -392,7 +392,8 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   #lb-p{display:none}.lb-m{display:block;line-height:1.25}
   .lb-m b{font-size:20px;color:#ff8aa3}.lb-m span{font-size:13px;color:#fff}
   .livebar{flex-wrap:wrap;row-gap:6px}
-  #lb-ms{display:block;flex:0 0 100%;font-style:normal;font-size:11.5px;color:#8d8aa8;padding-top:7px;border-top:1px solid rgba(255,255,255,.07)}
+  #lb-ms{display:block;flex:0 0 100%;font-style:normal;font-size:11.5px;color:#8d8aa8;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);text-wrap:balance}
+  #lb-ms span{white-space:nowrap}
   .lb-go{padding:10px 12px;font-size:13px}.lb-x{flex-basis:26px;height:26px}
   .faq summary{font-size:18px}
   .dialog{padding:22px 20px}
@@ -896,6 +897,8 @@ const t0 = Date.now();
 /* Até a pessoa calcular, usa a média de mercado: folha de R$ 50.000, 15 colaboradores, 60% do tempo virando entrega */
 const BASE = {folha:50000, colab:15, p:.6};
 const live = () => revealed ? vals() : {...BASE, x: BASE.folha*(1-BASE.p)};
+/* Valores redondos por extenso: R$ 50 mil, R$ 1,2 mi */
+const brlK = v => v >= 1e6 ? `R$ ${(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi` : v >= 1000 ? `R$ ${(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil` : brl(v);
 const brl2 = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
 const lb = $('#livebar'); let lbClosed = false, lbBlock = 0;
 setTimeout(() => { if (!lbClosed) lb.classList.add('show'); }, 1200);
@@ -909,9 +912,9 @@ setInterval(() => {
   const L = live(), sec = (Date.now()-t0)/1000;
   const val = brl2(L.x / (22*8*3600) * sec);
   $('#lb-mv').textContent = val;
-  $('#lb-ms').textContent = `Folha ${brl(L.folha)} · ${L.colab} pessoas · ${Math.round(L.p*100)}% produtivas`;
+  $('#lb-ms').innerHTML = [`${brlK(L.folha)} de folha`, `${L.colab} colaboradores`, `${Math.round(L.p*100)}% de produtividade`].map((t,i,a) => `<span>${t}${i < a.length-1 ? " ·" : ""}</span>`).join(" ");
   $('#lb-tag').textContent = revealed ? 'Seus dados · ao vivo' : 'Média de mercado · ao vivo';
-  $('#lb-p').innerHTML = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brl(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu <b>${brl2(L.x / (22*8*3600) * sec)}</b> desde que abriu esta página.`;
+  $('#lb-p').innerHTML = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brlK(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu <b>${brl2(L.x / (22*8*3600) * sec)}</b> desde que abriu esta página.`;
   const hide = lbClosed || lbSeen.size > 0 || modal.classList.contains('open') || (Date.now()-t0) < 1200;
   lb.classList.toggle('show', !hide);
 }, 250);
