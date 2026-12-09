@@ -325,6 +325,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 .other{margin-top:12px;display:none}
 .other.on{display:block}
 .d-step .btn{width:100%;margin-top:8px;white-space:nowrap;padding-left:10px;padding-right:10px;font-size:clamp(13px,3.8vw,17px)}
+@media (max-width:350px){.lb-txt small{font-size:9.5px;white-space:nowrap}.lb-m b{font-size:17px}.lb-m span{font-size:12px}.lb-m i{font-size:11px}.lb-go{display:none}.lb-txt{cursor:pointer}.lb-x{flex-basis:22px;height:22px;font-size:15px}.livebar{gap:8px;padding-right:8px}}
 @media (max-width:350px){.d-step .btn{font-size:12.5px;letter-spacing:-.01em;padding-left:6px;padding-right:6px}}
 .d-note{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:#8d8aa8;margin-top:14px}
 .d-note svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
@@ -391,6 +392,8 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   .lb-go .lg{display:none}.lb-go .sm{display:inline}
   #lb-p{display:none}.lb-m{display:block;line-height:1.25}
   .lb-m b{font-size:20px;color:#ff8aa3}.lb-m span{font-size:13px;color:#fff}
+  .lb-m i{display:block;font-style:normal;font-size:12.5px;color:#fff;white-space:nowrap}
+  .lb-m .lb-l1{white-space:nowrap}
   .livebar{flex-wrap:wrap;row-gap:6px}
   #lb-ms{display:block;flex:0 0 100%;font-style:normal;font-size:11.5px;color:#8d8aa8;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);text-wrap:balance}
   #lb-ms span{white-space:nowrap}
@@ -678,7 +681,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 
 <div class="livebar" id="livebar" role="status">
   <i class="lb-dot"></i>
-  <div class="lb-txt"><small id="lb-tag">Média de mercado · ao vivo</small><p id="lb-p"></p><div class="lb-m"><b id="lb-mv">R$ 0,00</b> <span>perdidos desde que você abriu a página</span></div></div>
+  <div class="lb-txt"><small id="lb-tag">Média de mercado · ao vivo</small><p id="lb-p"></p><div class="lb-m"><span class="lb-l1"><b id="lb-mv">R$ 0,00</b> <span>perdidos</span></span><i>desde que você abriu a página</i></div></div>
   <button class="lb-go" type="button"><span class="lg">Calcular o meu</span><span class="sm">Calcular</span></button>
   <button class="lb-x" type="button" aria-label="Fechar">×</button>
   <em id="lb-ms"></em>
@@ -903,7 +906,9 @@ const brl2 = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'
 const lb = $('#livebar'); let lbClosed = false, lbBlock = 0;
 setTimeout(() => { if (!lbClosed) lb.classList.add('show'); }, 1200);
 $('.lb-x').addEventListener('click', () => { lbClosed = true; lb.classList.remove('show'); });
-$('.lb-go').addEventListener('click', () => $('#calculadora').scrollIntoView({behavior:'smooth'}));
+const toCalc = () => $('#calculadora').scrollIntoView({behavior:'smooth'});
+$('.lb-go').addEventListener('click', toCalc);
+$('.lb-txt').addEventListener('click', () => { if (innerWidth <= 350) toCalc(); });
 /* Some quando o mesmo número já está na tela (calculadora e CTA final) ou com o popup aberto */
 const lbSeen = new Set();
 const lbIO = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? lbSeen.add(e.target) : lbSeen.delete(e.target)); }, {threshold:.25});
