@@ -30,6 +30,19 @@ section{padding:72px 0;position:relative}
 .glow{background:radial-gradient(55% 45% at 50% 50%,rgba(124,77,255,.13),transparent 75%)}
 
 
+/* Barra flutuante: custo ao vivo desde a abertura da página */
+.livebar{position:fixed;left:50%;bottom:18px;z-index:60;width:min(860px,calc(100% - 24px));display:flex;align-items:center;gap:18px;padding:12px 12px 12px 20px;border-radius:16px;background:rgba(12,9,26,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,107,139,.35);box-shadow:0 18px 50px -12px rgba(0,0,0,.8),0 0 40px -18px rgba(255,107,139,.6);transform:translate(-50%,140%);transition:transform .5s cubic-bezier(.2,.9,.3,1.1)}
+.livebar.show{transform:translate(-50%,0)}
+body{padding-bottom:96px}
+.lb-dot{flex:0 0 10px;height:10px;border-radius:50%;background:#ff6b8b;box-shadow:0 0 0 0 rgba(255,107,139,.6);animation:lbPulse 1.6s infinite}
+@keyframes lbPulse{70%{box-shadow:0 0 0 10px rgba(255,107,139,0)}100%{box-shadow:0 0 0 0 rgba(255,107,139,0)}}
+.lb-txt{flex:1;min-width:0;line-height:1.35}
+.lb-txt p{font-size:15px;color:#fff}
+.lb-txt b{color:#ff8aa3;font-size:19px;font-weight:700;white-space:nowrap}
+.lb-txt small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#ff8aa3;margin-bottom:2px}
+.lb-go .sm{display:none}
+.lb-go{flex:0 0 auto;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7A66FF,#4A36D9);border:0;border-radius:10px;padding:11px 16px;cursor:pointer;white-space:nowrap}
+.lb-x{flex:0 0 30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#a9a6c4;font-size:18px;line-height:1;cursor:pointer}
 /* Seções iluminadas (mesma luz do CTA final), alternando com seções pretas */
 section.lit{overflow-x:clip;overflow-y:visible}
 /* Luz roxa ampla cobrindo a seção inteira, sumindo aos poucos no topo e na base */
@@ -371,6 +384,10 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   .res .big b{font-size:34px}
   .final-card{padding:10px 0 0}
   .ticker b{font-size:34px}
+  .livebar{bottom:10px;gap:10px;padding:10px 10px 10px 14px;width:calc(100% - 16px)}
+  .lb-txt p{font-size:13px;line-height:1.35}.lb-txt b{font-size:15px}.lb-txt small{font-size:10.5px}.lb-dot{display:none}
+  .lb-go .lg{display:none}.lb-go .sm{display:inline}
+  .lb-go{padding:10px 12px;font-size:13px}.lb-x{flex-basis:26px;height:26px}
   .faq summary{font-size:18px}
   .dialog{padding:22px 20px}
   .opts.two{grid-template-columns:1fr}
@@ -652,6 +669,12 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   </div>
 </div>
 
+<div class="livebar" id="livebar" role="status">
+  <i class="lb-dot"></i>
+  <div class="lb-txt"><small id="lb-tag">Média de mercado · ao vivo</small><p id="lb-p"></p></div>
+  <button class="lb-go" type="button"><span class="lg">Calcular o meu</span><span class="sm">Calcular</span></button>
+  <button class="lb-x" type="button" aria-label="Fechar">×</button>
+</div>
 <script>
 /* Envio do formulário: preencher quando o fluxo de leads estiver definido */
 const WEBHOOK_URL = '';
@@ -863,10 +886,29 @@ paint();
 
 /* CTA final: custo do tempo improdutivo desde que a página abriu (22 dias úteis de 8h) */
 const t0 = Date.now();
+/* Até a pessoa calcular, usa a média de mercado: folha de R$ 50.000, 15 colaboradores, 60% do tempo virando entrega */
+const BASE = {folha:50000, colab:15, p:.6};
+const live = () => revealed ? vals() : {...BASE, x: BASE.folha*(1-BASE.p)};
+const brl2 = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
+const lb = $('#livebar'); let lbClosed = false, lbBlock = 0;
+setTimeout(() => { if (!lbClosed) lb.classList.add('show'); }, 1200);
+$('.lb-x').addEventListener('click', () => { lbClosed = true; lb.classList.remove('show'); });
+$('.lb-go').addEventListener('click', () => $('#calculadora').scrollIntoView({behavior:'smooth'}));
+/* Some quando o mesmo número já está na tela (calculadora e CTA final) ou com o popup aberto */
+const lbSeen = new Set();
+const lbIO = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? lbSeen.add(e.target) : lbSeen.delete(e.target)); }, {threshold:.25});
+[$('#calc-out'), $('.calc'), $('.ticker')].filter(Boolean).forEach(el => lbIO.observe(el));
 setInterval(() => {
-  const {x, folha} = vals(); const perSec = x / (22*8*3600);
+  const L = live(), sec = (Date.now()-t0)/1000;
+  $('#lb-tag').textContent = revealed ? 'Seus dados · ao vivo' : 'Média de mercado · ao vivo';
+  $('#lb-p').innerHTML = `${revealed ? 'Com a sua folha de' : 'Se você tem uma folha de'} ${brl(L.folha)} com ${L.colab} colaboradores que rendem ${Math.round(L.p*100)}% da jornada, já perdeu <b>${brl2(L.x / (22*8*3600) * sec)}</b> desde que abriu esta página.`;
+  const hide = lbClosed || lbSeen.size > 0 || modal.classList.contains('open') || (Date.now()-t0) < 1200;
+  lb.classList.toggle('show', !hide);
+}, 250);
+setInterval(() => {
+  const {x, folha} = live(); const perSec = x / (22*8*3600);
   $('#tick').textContent = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(perSec * (Date.now()-t0)/1000);
-  $('#tick-note').textContent = `Estimativa para uma folha de ${brl(folha)} com ${100 - Math.round(vals().p*100)}% do tempo fora da entrega${revealed ? ' (seus dados da calculadora)' : ''}.`;
+  $('#tick-note').textContent = `Estimativa para uma folha de ${brl(folha)} com ${100 - Math.round(live().p*100)}% do tempo fora da entrega${revealed ? ' (seus dados da calculadora)' : ' (média de mercado)'}.`;
 }, 100);
 </script>
 </body>
