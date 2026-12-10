@@ -746,8 +746,8 @@ fbq('init','2779860318888031');fbq('track','PageView');
   <em id="lb-ms"></em>
 </div>
 <script>
-/* Envio do formulário: preencher quando o fluxo de leads estiver definido */
-const WEBHOOK_URL = '';
+/* Envio do formulário: n8n Blue Ocean -> CRM Infoalter (mesmo webhook da LP Turbo e do contato do site) */
+const WEBHOOK_URL = 'https://nutri-n8n-blueocean.hrkyv4.easypanel.host/webhook/lp-time-is-money';
 /* Eventos do pixel. Custom events disparam uma vez por visita; o Lead leva eventID para deduplicar com a API de Conversões depois. */
 const PX_SENT = new Set();
 const px = (ev, params = {}, opts) => { try { if (window.fbq) fbq(opts && opts.std ? 'track' : 'trackCustom', ev, params, opts && opts.eventID ? { eventID: opts.eventID } : undefined); } catch (e) {} };
@@ -861,7 +861,7 @@ tel.addEventListener('input', () => {
   tel.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
 });
 $$('.field input').forEach(el => el.addEventListener('input', () => el.closest('.field').classList.remove('err')));
-const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|fbclid|gclid)/.test(k)));
+const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|fbclid|gclid|matchtype$|device$)/.test(k)));
 $('#lead-form').addEventListener('submit', async e => {
   e.preventDefault();
   let ok = true;
@@ -875,7 +875,7 @@ $('#lead-form').addEventListener('submit', async e => {
   const btn = steps[CONTACT].querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando...';
   const eventID = 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   const payload = Object.assign({ event_id: eventID }, data, Object.fromEntries(new FormData(e.target)), calcData || {}, utm, { pagina: location.href, enviado_em: new Date().toISOString() });
-  try { if (WEBHOOK_URL) await fetch(WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); }
+  try { if (WEBHOOK_URL) await fetch(WEBHOOK_URL, { method:'POST', keepalive:true, headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); }
   catch (err) { console.error(err); }
   px('Lead', { content_name: 'LP Time is Money', cargo: data.cargo || '', faturamento: data.faturamento || '', tamanho: data.tamanho || '' }, { std: true, eventID });
   go(DONE);
