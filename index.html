@@ -252,6 +252,9 @@ h3{font-size:22px;font-weight:600;line-height:1.3;color:#fff}
 .field input::placeholder{color:#7f7c9a}
 .field input:focus{border-color:var(--hl);box-shadow:0 0 0 3px rgba(169,139,255,.18)}
 .field.err input{border-color:var(--bad)}
+#h-cnpj{display:block;min-height:18px;margin-top:7px;font-size:13.5px;color:var(--mut)}
+#h-cnpj.ok{color:var(--ok)}#h-cnpj.bad{color:var(--bad)}
+.d-step .btn:disabled{opacity:.45;cursor:not-allowed}
 .range-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .range-top label{margin:0}
 .pct{display:flex;align-items:center;background:var(--field);border:1px solid var(--field-line);border-radius:10px;padding:0 10px 0 4px}
@@ -329,19 +332,20 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 .d-back svg,.d-close svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2}
 .d-back[hidden]{visibility:hidden;display:grid}
 .d-prog{flex:1}
-.d-prog small{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
-.d-bar{height:5px;border-radius:99px;background:#1f1a36;overflow:hidden}
-.d-bar i{display:block;height:100%;width:33%;border-radius:inherit;background:linear-gradient(90deg,var(--primary),var(--hl));transition:width .4s}
+.d-bar{display:flex;gap:6px}
+.d-bar i{flex:1;height:5px;border-radius:99px;background:#1f1a36;transition:background .3s}
+.d-bar i.on{background:linear-gradient(90deg,var(--primary),var(--hl))}
 .d-step{display:none;animation:slide .35s ease}
 .d-step.on{display:block}
 @keyframes slide{from{opacity:0;transform:translateX(18px)}}
-.d-step h3{font-size:26px;font-weight:600;line-height:1.2;margin-bottom:8px}
+.d-step h3{font-size:26px;font-weight:600;line-height:1.2;margin-bottom:20px}
 .d-step>p{color:var(--mut);font-size:16px;margin-bottom:22px}
 .opts{display:grid;gap:10px}
 .opts.two{grid-template-columns:1fr 1fr}
-.opt{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:16.5px;color:#fff;transition:border-color .15s,background .15s}
+.opt{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:16.5px;color:#fff;transition:border-color .15s,background .15s}
 .opt::after{content:"";width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.25);flex:0 0 18px;transition:.15s}
 .opt:hover,.opt:focus-visible{border-color:rgba(169,139,255,.6);background:rgba(169,139,255,.08)}
+.opt .mes{font-size:.82em;color:var(--mut);font-weight:400;white-space:nowrap}
 .opt.sel{border-color:var(--hl);background:rgba(169,139,255,.14)}
 .opt.sel::after{border-color:var(--hl);background:var(--hl);box-shadow:inset 0 0 0 3px #0c0918}
 .other{margin-top:12px;display:none}
@@ -424,6 +428,9 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   .dialog{padding:22px 20px}
   .opts.two{grid-template-columns:1fr}
   .d-step h3{font-size:22px}
+  .opt{padding:12px 16px;font-size:15.5px}
+  [data-name=faturamento] .opt{padding:8px 16px;line-height:1.3}[data-name=faturamento] .mes{display:block;font-size:12px}
+  [data-name=faturamento]{gap:7px}
 }
 @keyframes travelY{0%{top:2px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:calc(100% - 12px);opacity:0}}
 @media (prefers-reduced-motion:reduce){
@@ -456,7 +463,7 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
     <div class="num-grid">
       <div class="num ring rv"><b data-pre="+" data-to="40" data-suf="%">+40%</b><span>de produtividade na equipe</span></div>
       <div class="num ring rv"><b data-pre="até " data-to="25" data-suf="%">até 25%</b><span>de eficiência a mais na folha de pagamento</span></div>
-      <div class="num ring rv"><b data-pre="+" data-to="15" data-suf=" mil">+15 mil</b><span>empresas atendidas</span></div>
+      <div class="num ring rv"><b data-pre="+" data-to="5" data-suf=" mil">+5 mil</b><span>usuários</span></div>
       <div class="num ring rv"><b data-pre="+" data-to="10" data-suf=" anos">+10 anos</b><span>de experiência em gestão de produtividade</span></div>
     </div>
   </div>
@@ -645,52 +652,73 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   <div class="dialog">
     <div class="d-top">
       <button class="d-back" id="d-back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="d-prog"><small id="d-count">Etapa 1 de 3</small><div class="d-bar"><i id="d-bar"></i></div></div>
+      <div class="d-prog" role="progressbar" aria-label="Progresso do formulário"><div class="d-bar" id="d-bar"></div></div>
       <button class="d-close" data-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
     <form id="lead-form" novalidate>
       <div class="d-step on" data-step="0">
-        <h3 id="d-title">Quantas pessoas tem na sua empresa?</h3>
-        <p>Assim preparamos a demonstração para o tamanho do seu time.</p>
-        <div class="opts" data-name="tamanho">
-          <button type="button" class="opt" data-v="Até 5 pessoas">Até 5 pessoas</button>
-          <button type="button" class="opt" data-v="De 6 a 10 pessoas">De 6 a 10 pessoas</button>
-          <button type="button" class="opt" data-v="De 11 a 20 pessoas">De 11 a 20 pessoas</button>
-          <button type="button" class="opt" data-v="De 21 a 50 pessoas">De 21 a 50 pessoas</button>
-          <button type="button" class="opt" data-v="Acima de 50 pessoas">Acima de 50 pessoas</button>
-        </div>
+        <h3 id="d-title">Qual o nome da sua empresa?</h3>
+        <div class="field"><label for="f-emp">Nome da empresa</label><input id="f-emp" name="empresa" placeholder="Ex.: Time is Money" autocomplete="organization" required></div>
+        <button type="button" class="btn" id="emp-go">Continuar</button>
       </div>
 
       <div class="d-step" data-step="1">
-        <h3>Qual o segmento da sua empresa?</h3>
-        <p>Mostramos exemplos do seu mercado na demonstração.</p>
-        <div class="opts two" data-name="segmento">
-          <button type="button" class="opt" data-v="Contabilidade">Contabilidade</button>
-          <button type="button" class="opt" data-v="Serviços">Serviços</button>
-          <button type="button" class="opt" data-v="Comércio e varejo">Comércio e varejo</button>
-          <button type="button" class="opt" data-v="Saúde">Saúde</button>
-          <button type="button" class="opt" data-v="Tecnologia">Tecnologia</button>
-          <button type="button" class="opt" data-v="Outro">Outro</button>
-        </div>
-        <div class="other" id="other">
-          <div class="field"><label for="f-seg">Qual?</label><input id="f-seg" placeholder="Ex.: Advocacia, Indústria"></div>
-          <button type="button" class="btn" id="other-go">Continuar</button>
+        <h3>Qual o seu cargo na empresa?</h3>
+        <div class="opts" data-name="cargo">
+          <button type="button" class="opt" data-v="Sócio ou Fundador">Sócio ou Fundador</button>
+          <button type="button" class="opt" data-v="Presidente ou CEO">Presidente ou CEO</button>
+          <button type="button" class="opt" data-v="Vice-presidente ou C-Level">Vice-presidente ou C-Level</button>
+          <button type="button" class="opt" data-v="Diretor">Diretor</button>
+          <button type="button" class="opt" data-v="Gerente">Gerente</button>
+          <button type="button" class="opt" data-v="Coordenador">Coordenador</button>
+          <button type="button" class="opt" data-v="Supervisor">Supervisor</button>
+          <button type="button" class="opt" data-v="Analista">Analista</button>
         </div>
       </div>
 
       <div class="d-step" data-step="2">
+        <h3>Qual o faturamento anual da sua empresa?</h3>
+        <div class="opts" data-name="faturamento">
+          <button type="button" class="opt" data-v="Ainda não faturamos">Ainda não faturamos</button>
+          <button type="button" class="opt" data-v="Até R$ 250 mil"><span>Até R$ 250 mil <small class="mes">(até R$ 21 mil/mês)</small></span></button>
+          <button type="button" class="opt" data-v="De R$ 250 mil a R$ 500 mil"><span>De R$ 250 mil a R$ 500 mil <small class="mes">(R$ 21 a 42 mil/mês)</small></span></button>
+          <button type="button" class="opt" data-v="De R$ 500 mil a R$ 1 milhão"><span>De R$ 500 mil a R$ 1 milhão <small class="mes">(R$ 42 a 83 mil/mês)</small></span></button>
+          <button type="button" class="opt" data-v="De R$ 1 a R$ 5 milhões"><span>De R$ 1 a R$ 5 milhões <small class="mes">(R$ 83 a 417 mil/mês)</small></span></button>
+          <button type="button" class="opt" data-v="De R$ 5 a R$ 10 milhões"><span>De R$ 5 a R$ 10 milhões <small class="mes">(R$ 417 a 833 mil/mês)</small></span></button>
+          <button type="button" class="opt" data-v="De R$ 10 a R$ 50 milhões"><span>De R$ 10 a R$ 50 milhões <small class="mes">(R$ 833 mil a 4,2 mi/mês)</small></span></button>
+          <button type="button" class="opt" data-v="De R$ 50 a R$ 500 milhões"><span>De R$ 50 a R$ 500 milhões <small class="mes">(R$ 4,2 a 41,7 mi/mês)</small></span></button>
+          <button type="button" class="opt" data-v="Acima de R$ 500 milhões"><span>Acima de R$ 500 milhões <small class="mes">(acima de R$ 41,7 mi/mês)</small></span></button>
+        </div>
+      </div>
+
+      <div class="d-step" data-step="3">
+        <h3>Quantos colaboradores tem a sua empresa?</h3>
+        <div class="opts" data-name="tamanho">
+          <button type="button" class="opt" data-v="Até 10 colaboradores">Até 10 colaboradores</button>
+          <button type="button" class="opt" data-v="De 11 a 50 colaboradores">De 11 a 50 colaboradores</button>
+          <button type="button" class="opt" data-v="De 51 a 100 colaboradores">De 51 a 100 colaboradores</button>
+          <button type="button" class="opt" data-v="De 101 a 1.000 colaboradores">De 101 a 1.000 colaboradores</button>
+          <button type="button" class="opt" data-v="Acima de 1.000 colaboradores">Acima de 1.000 colaboradores</button>
+        </div>
+      </div>
+
+      <div class="d-step" data-step="4">
+        <h3>Qual o CNPJ da sua empresa?</h3>
+        <div class="field"><label for="f-cnpj">CNPJ</label><input id="f-cnpj" name="cnpj" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00"><span class="hint" id="h-cnpj" aria-live="polite"></span></div>
+        <button type="button" class="btn" id="cnpj-go" disabled>Continuar</button>
+      </div>
+
+      <div class="d-step" data-step="5">
         <h3>Para quem enviamos a demonstração?</h3>
-        <p>Nossa equipe fala com você pelo WhatsApp.</p>
-        <div class="field"><label for="f-emp">Nome da empresa</label><input id="f-emp" name="empresa" placeholder="Nome da empresa" autocomplete="organization" required></div>
         <div class="field"><label for="f-nome">Seu nome</label><input id="f-nome" name="nome" placeholder="Seu nome" autocomplete="name" required></div>
-        <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" placeholder="voce@empresa.com.br" autocomplete="email" required></div>
         <div class="field"><label for="f-tel">WhatsApp</label><input id="f-tel" name="whatsapp" type="tel" inputmode="numeric" placeholder="(11) 99999-9999" autocomplete="tel" required></div>
+        <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" placeholder="voce@empresa.com.br" autocomplete="email" required></div>
         <button class="btn" type="submit">Quero minha demonstração gratuita</button>
         <p class="d-note"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Seus dados estão seguros e não serão compartilhados.</p>
       </div>
 
-      <div class="d-step" data-step="3">
+      <div class="d-step" data-step="6">
         <div class="d-ok">
           <i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
           <h3>Recebemos seus dados!</h3>
@@ -743,18 +771,20 @@ heroImg.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1)';
 /* Popup do formulário */
 const modal = $('#form'), steps = $$('.d-step'), data = {};
 let cur = 0, lastFocus = null;
+const DONE = steps.length - 1, CONTACT = DONE - 1;   // última etapa = confirmação; a anterior = contato
 function go(i){
   cur = i; steps.forEach(s => s.classList.toggle('on', +s.dataset.step === i));
-  $('#d-back').hidden = i === 0 || i === 3;
-  $('#d-count').textContent = i < 3 ? `Etapa ${i+1} de 3` : 'Concluído';
-  $('#d-bar').style.width = ((Math.min(i,2)+1)/3*100) + '%';
+  $('#d-back').hidden = i === 0 || i === DONE;
+  const bar = $('#d-bar');   // um segmento por etapa, preenchido até a atual
+  if (!bar.children.length) bar.innerHTML = '<i></i>'.repeat(DONE);
+  [...bar.children].forEach((seg, k) => seg.classList.toggle('on', k <= i));
   const f = steps[i].querySelector('.opt.sel, .opt, input'); if (f) setTimeout(()=>f.focus({preventScroll:true}), 60);
 }
 function openForm(){
   lastFocus = document.activeElement; modal.classList.add('open'); document.body.classList.add('lock');
   const n = num($('#c-colab').value);   // sugere o tamanho a partir da calculadora
-  if (n && !data.tamanho) { const i = n<=5?0:n<=10?1:n<=20?2:n<=50?3:4; $$('[data-name=tamanho] .opt').forEach((o,k)=>o.classList.toggle('sel',k===i)); }
-  go(cur === 3 ? 3 : cur);
+  if (n && !data.tamanho) { const i = n<=10?0:n<=50?1:n<=100?2:n<=1000?3:4; $$('[data-name=tamanho] .opt').forEach((o,k)=>o.classList.toggle('sel',k===i)); }
+  go(cur);
 }
 function closeForm(){ modal.classList.remove('open'); document.body.classList.remove('lock'); if (lastFocus) lastFocus.focus({preventScroll:true}); }
 $$('[data-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openForm(); }));
@@ -765,15 +795,51 @@ $$('.opts').forEach(g => g.addEventListener('click', e => {
   const o = e.target.closest('.opt'); if (!o) return;
   g.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === o));
   const name = g.dataset.name;
-  if (o.dataset.v === 'Outro') { $('#other').classList.add('on'); $('#f-seg').focus(); return; }
-  if (name === 'segmento') $('#other').classList.remove('on');
   data[name] = o.dataset.v; setTimeout(()=>go(cur+1), 220);
 }));
-$('#other-go').addEventListener('click', () => {
-  const v = $('#f-seg').value.trim(); const fld = $('#f-seg').closest('.field');
-  fld.classList.toggle('err', !v); if (!v) return;
-  data.segmento = 'Outro: ' + v; go(2);
+const empGo = () => { const v = $('#f-emp').value.trim(); $('#f-emp').closest('.field').classList.toggle('err', !v); if (v) go(1); };
+$('#emp-go').addEventListener('click', empGo);
+$('#f-emp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); empGo(); } });
+/* CNPJ: dígitos verificadores + consulta na BrasilAPI e, se falhar, na Minha Receita (mesma regra do quiz da Elevar).
+   Só avança com o CNPJ digitado confirmado; se as duas fontes falharem, não deixa passar. */
+const cnpjIn = $('#f-cnpj'), cnpjHint = $('#h-cnpj'), cnpjBtn = $('#cnpj-go');
+let cnpjInfo = null, cnpjSeq = 0;
+const cnpjValido = c => {
+  c = (c || '').replace(/\D/g, '');
+  if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false;
+  const calc = n => { let s = 0, p = n - 7; for (let i = 0; i < n; i++) { s += +c[i] * p--; if (p < 2) p = 9; } const r = s % 11; return r < 2 ? 0 : 11 - r; };
+  return calc(12) === +c[12] && calc(13) === +c[13];
+};
+const maskCnpj = v => v.replace(/\D/g,'').slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');
+const normCnpj = j => ({ cnpj: String(j.cnpj || '').replace(/\D/g,''), razao: j.razao_social || '', fantasia: j.nome_fantasia || '', uf: j.uf || '', cidade: j.municipio || '',
+  cnae: j.cnae_fiscal, cnae_desc: j.cnae_fiscal_descricao || '', porte: j.porte || j.descricao_porte || '', situacao: j.descricao_situacao_cadastral || '' });
+const fetchCnpj = url => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+  return fetch(url, { signal: ctl.signal }).then(r => r.ok ? r.json() : Promise.reject({ status: r.status })).then(normCnpj).finally(() => clearTimeout(t)); };
+const lookupCnpj = d => fetchCnpj('https://brasilapi.com.br/api/cnpj/v1/' + d).catch(e1 =>
+  fetchCnpj('https://minhareceita.org/' + d).catch(e2 => Promise.reject({ notFound: !!(e1 && e1.status === 404 && e2 && e2.status === 404) })));
+const setHint = (t, cls) => { cnpjHint.textContent = t; cnpjHint.className = 'hint' + (cls ? ' ' + cls : ''); };
+cnpjIn.addEventListener('input', () => {
+  cnpjIn.value = maskCnpj(cnpjIn.value); cnpjIn.closest('.field').classList.remove('err');
+  cnpjInfo = null; cnpjBtn.disabled = true; const d = cnpjIn.value.replace(/\D/g,''), seq = ++cnpjSeq;
+  if (d.length < 14) return setHint('');
+  if (!cnpjValido(d)) { cnpjIn.closest('.field').classList.add('err'); return setHint('CNPJ inválido. Confira os números.', 'bad'); }
+  setHint('Consultando CNPJ...');
+  lookupCnpj(d).then(info => {
+    if (seq !== cnpjSeq) return;
+    if (info.cnpj !== d) return setHint('Não conseguimos confirmar este CNPJ. Confira os números.', 'bad');
+    cnpjInfo = info; cnpjBtn.disabled = false;
+    const tc = t => String(t).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g, m => m.toLowerCase());
+    setHint('✓ ' + tc(info.fantasia || info.razao) + (info.cidade ? ' · ' + tc(info.cidade) + '/' + info.uf : ''), 'ok');
+  }).catch(e => {
+    if (seq !== cnpjSeq) return;
+    cnpjIn.closest('.field').classList.add('err');
+    setHint(e && e.notFound ? 'CNPJ não encontrado na Receita.' : 'Não conseguimos consultar o CNPJ agora. Tente de novo em instantes.', 'bad');
+  });
 });
+const cnpjGo = () => { if (cnpjInfo) { data.cnpj = cnpjIn.value; data.cnpj_info = cnpjInfo; go(cur + 1); } };
+cnpjBtn.addEventListener('click', cnpjGo);
+cnpjIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cnpjGo(); } });
+
 const tel = $('#f-tel');
 tel.addEventListener('input', () => {
   const d = tel.value.replace(/\D/g,'').slice(0,11);
@@ -784,18 +850,18 @@ const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(
 $('#lead-form').addEventListener('submit', async e => {
   e.preventDefault();
   let ok = true;
-  steps[2].querySelectorAll('[required]').forEach(el => {
+  steps[CONTACT].querySelectorAll('[required]').forEach(el => {
     let v = el.value.trim() !== '';
     if (el.type === 'email') v = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
     if (el === tel) v = el.value.replace(/\D/g,'').length >= 10;
     el.closest('.field').classList.toggle('err', !v); if (!v) ok = false;
   });
-  if (!ok) { steps[2].querySelector('.err input').focus(); return; }
-  const btn = steps[2].querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando...';
+  if (!ok) { steps[CONTACT].querySelector('.err input').focus(); return; }
+  const btn = steps[CONTACT].querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando...';
   const payload = Object.assign({}, data, Object.fromEntries(new FormData(e.target)), calcData || {}, utm, { pagina: location.href, enviado_em: new Date().toISOString() });
   try { if (WEBHOOK_URL) await fetch(WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); }
   catch (err) { console.error(err); }
-  go(3);
+  go(DONE);
 });
 
 /* Mecanismo: passos com troca automática */
