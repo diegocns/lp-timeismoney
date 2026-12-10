@@ -440,6 +440,14 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
   .inst-bar i{width:100%}
 }
 </style>
+<!-- Meta Pixel: Pixel Time is Money -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','2779860318888031');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=2779860318888031&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 
@@ -740,6 +748,11 @@ footer{padding:30px 0;text-align:center;border-top:1px solid #1d1e2b;font-size:1
 <script>
 /* Envio do formulário: preencher quando o fluxo de leads estiver definido */
 const WEBHOOK_URL = '';
+/* Eventos do pixel. Custom events disparam uma vez por visita; o Lead leva eventID para deduplicar com a API de Conversões depois. */
+const PX_SENT = new Set();
+const px = (ev, params = {}, opts) => { try { if (window.fbq) fbq(opts && opts.std ? 'track' : 'trackCustom', ev, params, opts && opts.eventID ? { eventID: opts.eventID } : undefined); } catch (e) {} };
+const pxOnce = (ev, params) => { const k = ev + JSON.stringify(params || {}); if (!PX_SENT.has(k)) { PX_SENT.add(k); px(ev, params); } };
+const STEP_NAMES = ['empresa', 'cargo', 'faturamento', 'tamanho', 'cnpj', 'contato'];
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const brl = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
@@ -773,7 +786,8 @@ const modal = $('#form'), steps = $$('.d-step'), data = {};
 let cur = 0, lastFocus = null;
 const DONE = steps.length - 1, CONTACT = DONE - 1;   // última etapa = confirmação; a anterior = contato
 function go(i){
-  cur = i; steps.forEach(s => s.classList.toggle('on', +s.dataset.step === i));
+  cur = i;
+  if (i > 0 && i < DONE) pxOnce('Form_Etapa', { etapa: i + 1, pergunta: STEP_NAMES[i] }); steps.forEach(s => s.classList.toggle('on', +s.dataset.step === i));
   $('#d-back').hidden = i === 0 || i === DONE;
   const bar = $('#d-bar');   // um segmento por etapa, preenchido até a atual
   if (!bar.children.length) bar.innerHTML = '<i></i>'.repeat(DONE);
@@ -781,6 +795,7 @@ function go(i){
   const f = steps[i].querySelector('.opt.sel, .opt, input'); if (f) setTimeout(()=>f.focus({preventScroll:true}), 60);
 }
 function openForm(){
+  pxOnce('Form_Abertura');
   lastFocus = document.activeElement; modal.classList.add('open'); document.body.classList.add('lock');
   const n = num($('#c-colab').value);   // sugere o tamanho a partir da calculadora
   if (n && !data.tamanho) { const i = n<=10?0:n<=50?1:n<=100?2:n<=1000?3:4; $$('[data-name=tamanho] .opt').forEach((o,k)=>o.classList.toggle('sel',k===i)); }
@@ -858,9 +873,11 @@ $('#lead-form').addEventListener('submit', async e => {
   });
   if (!ok) { steps[CONTACT].querySelector('.err input').focus(); return; }
   const btn = steps[CONTACT].querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando...';
-  const payload = Object.assign({}, data, Object.fromEntries(new FormData(e.target)), calcData || {}, utm, { pagina: location.href, enviado_em: new Date().toISOString() });
+  const eventID = 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+  const payload = Object.assign({ event_id: eventID }, data, Object.fromEntries(new FormData(e.target)), calcData || {}, utm, { pagina: location.href, enviado_em: new Date().toISOString() });
   try { if (WEBHOOK_URL) await fetch(WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); }
   catch (err) { console.error(err); }
+  px('Lead', { content_name: 'LP Time is Money', cargo: data.cargo || '', faturamento: data.faturamento || '', tamanho: data.tamanho || '' }, { std: true, eventID });
   go(DONE);
 });
 
@@ -977,6 +994,7 @@ cProdN.addEventListener('input', () => { const v = +cProdN.value; if (v >= 10 &&
 cProdN.addEventListener('blur', () => { cProdN.value = Math.min(95, Math.max(10, +cProdN.value || 60)); cProd.value = cProdN.value; paint(); });
 $('#c-go').addEventListener('click', () => {
   if (!num(cFolha.value)) { cFolha.closest('.field').classList.add('err'); cFolha.focus(); return; }
+  pxOnce('Calculadora_Usada');
   revealed = true; $('#calc-out').classList.remove('locked'); paint(true);
   try { localStorage.setItem('tim_calc', JSON.stringify(calcData)); } catch(e) {}
   $('#c-go').textContent = 'Recalcular';
